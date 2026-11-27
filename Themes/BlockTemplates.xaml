@@ -1,0 +1,190 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:models="clr-namespace:ReportBuilder.Models">
+
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="Colors.xaml"/>
+        <ResourceDictionary Source="Converters.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Gemeinsamer Kartenkopf: Akzentpunkt, Titel, Datenquelle · Zeitraum -->
+    <DataTemplate x:Key="BlockHeader">
+        <StackPanel Margin="0,0,0,18" Visibility="{Binding ShowTitle, Converter={StaticResource BoolToVis}}">
+            <StackPanel Orientation="Horizontal">
+                <Ellipse Width="8" Height="8" Fill="{Binding AccentBrush}" VerticalAlignment="Center" Margin="0,2,10,0"/>
+                <TextBlock Text="{Binding Title}" FontSize="18" FontWeight="SemiBold"
+                           Foreground="{StaticResource BrushTextPrimary}" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <TextBlock Margin="18,4,0,0" FontSize="12" Foreground="{StaticResource BrushTextSecondary}"
+                       Visibility="{Binding UsesData, Converter={StaticResource BoolToVis}}">
+                <Run Text="{Binding DataSource, Mode=OneWay}"/><Run Text="  ·  "/><Run Text="{Binding Period, Mode=OneWay}"/>
+            </TextBlock>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ══════════ KPI ══════════ -->
+    <DataTemplate DataType="{x:Type models:KpiBlock}">
+        <ContentControl Style="{DynamicResource NeuCard}">
+            <StackPanel>
+                <ContentPresenter ContentTemplate="{StaticResource BlockHeader}" Content="{Binding}"/>
+                <TextBlock Text="{Binding Value}" FontSize="40" FontWeight="SemiBold" Foreground="{StaticResource BrushTextPrimary}"/>
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                    <Border CornerRadius="10" Padding="10,4">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="Background" Value="#1FFF5A6A"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPositive}" Value="True">
+                                        <Setter Property="Background" Value="#1F22FF88"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <TextBlock Text="{Binding DeltaText}" FontSize="12" FontWeight="SemiBold">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource BrushError}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsPositive}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource BrushGreen}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Border>
+                    <TextBlock Text="ggü. Vorperiode" Margin="12,0,0,0" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource BrushTextDisabled}"/>
+                </StackPanel>
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <!-- ══════════ Balkendiagramm ══════════ -->
+    <DataTemplate DataType="{x:Type models:BarChartBlock}">
+        <ContentControl Style="{DynamicResource NeuCard}">
+            <StackPanel>
+                <ContentPresenter ContentTemplate="{StaticResource BlockHeader}" Content="{Binding}"/>
+                <ItemsControl ItemsSource="{Binding Bars}" Height="195">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="4,0">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="*"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <Border VerticalAlignment="Bottom" MaxWidth="38" Height="{Binding BarHeight}"
+                                        CornerRadius="10,10,4,4"
+                                        Background="{Binding DataContext.AccentBrush, RelativeSource={RelativeSource AncestorType=ItemsControl}}">
+                                    <Border CornerRadius="10,10,4,4" Background="{StaticResource BrushBarOverlay}"/>
+                                    <Border.ToolTip>
+                                        <TextBlock Text="{Binding ValueText}"/>
+                                    </Border.ToolTip>
+                                </Border>
+                                <TextBlock Grid.Row="1" Text="{Binding Label}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                                           FontSize="12" Foreground="{StaticResource BrushTextSecondary}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <!-- ══════════ Kreisdiagramm ══════════ -->
+    <DataTemplate DataType="{x:Type models:DonutBlock}">
+        <ContentControl Style="{DynamicResource NeuCard}">
+            <StackPanel>
+                <ContentPresenter ContentTemplate="{StaticResource BlockHeader}" Content="{Binding}"/>
+                <StackPanel Orientation="Horizontal">
+                    <Grid Width="140" Height="140">
+                        <Ellipse Stroke="{StaticResource BrushBg0}" StrokeThickness="14"/>
+                        <Ellipse Stroke="{Binding AccentBrush}" StrokeThickness="14" StrokeDashCap="Round"
+                                 StrokeDashArray="{Binding Percent, Converter={StaticResource PercentToDash}}"
+                                 RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <RotateTransform Angle="-90"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <TextBlock Text="{Binding Percent, StringFormat={}{0:0} %}" FontSize="28" FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushTextPrimary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Grid>
+                    <StackPanel Margin="28,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Erreicht" FontSize="12" Foreground="{StaticResource BrushTextSecondary}"/>
+                        <TextBlock Text="{Binding Percent, StringFormat={}{0:0} %}" FontSize="18" FontWeight="SemiBold"
+                                   Foreground="{Binding AccentBrush}"/>
+                        <TextBlock Text="Verbleibend" Margin="0,14,0,0" FontSize="12" Foreground="{StaticResource BrushTextSecondary}"/>
+                        <TextBlock Text="{Binding Remaining, StringFormat={}{0:0} %}" FontSize="18" FontWeight="SemiBold"
+                                   Foreground="{StaticResource BrushTextPrimary}"/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <!-- ══════════ Fortschritt ══════════ -->
+    <DataTemplate DataType="{x:Type models:ProgressBlock}">
+        <ContentControl Style="{DynamicResource NeuCard}">
+            <StackPanel>
+                <ContentPresenter ContentTemplate="{StaticResource BlockHeader}" Content="{Binding}"/>
+                <ItemsControl ItemsSource="{Binding Items}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel Margin="0,0,0,16">
+                                <Grid Margin="0,0,0,8">
+                                    <TextBlock Text="{Binding Label}" FontSize="13" Foreground="{StaticResource BrushTextPrimary}"/>
+                                    <TextBlock Text="{Binding Percent, StringFormat={}{0:0} %}" FontSize="13" FontWeight="SemiBold"
+                                               Foreground="{StaticResource BrushTextSecondary}" HorizontalAlignment="Right"/>
+                                </Grid>
+                                <ProgressBar Style="{DynamicResource NeuProgress}" Minimum="0" Maximum="100" Value="{Binding Percent, Mode=OneWay}"
+                                             Foreground="{Binding DataContext.AccentBrush, RelativeSource={RelativeSource AncestorType=ItemsControl}}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <!-- ══════════ Tabelle ══════════ -->
+    <DataTemplate DataType="{x:Type models:TableBlock}">
+        <ContentControl Style="{DynamicResource NeuCard}">
+            <StackPanel>
+                <ContentPresenter ContentTemplate="{StaticResource BlockHeader}" Content="{Binding}"/>
+                <DataGrid Style="{DynamicResource NeuDataGrid}" ItemsSource="{Binding Rows}" IsHitTestVisible="False"
+                          VerticalScrollBarVisibility="Disabled" HorizontalScrollBarVisibility="Disabled">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="NAME" Binding="{Binding Name, Mode=OneWay}" Width="1.4*"/>
+                        <DataGridTextColumn Header="WERT" Binding="{Binding Value, Mode=OneWay}" Width="1.2*"/>
+                        <DataGridTextColumn Header="ÄNDERUNG" Binding="{Binding ChangeText, Mode=OneWay}" Width="1*"/>
+                        <DataGridTemplateColumn Header="STATUS" Width="1.1*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding StatusBrush}" Margin="0,0,8,0"/>
+                                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource BrushTextSecondary}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+
+    <!-- ══════════ Textblock ══════════ -->
+    <DataTemplate DataType="{x:Type models:NoteBlock}">
+        <ContentControl Style="{DynamicResource NeuCard}">
+            <StackPanel>
+                <ContentPresenter ContentTemplate="{StaticResource BlockHeader}" Content="{Binding}"/>
+                <TextBlock Text="{Binding Body}" TextWrapping="Wrap" FontSize="15" LineHeight="24"
+                           Foreground="{StaticResource BrushTextSecondary}"/>
+            </StackPanel>
+        </ContentControl>
+    </DataTemplate>
+</ResourceDictionary>

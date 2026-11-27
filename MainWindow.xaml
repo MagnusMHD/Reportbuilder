@@ -1,0 +1,132 @@
+<Window x:Class="ReportBuilder.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        xmlns:helpers="clr-namespace:ReportBuilder.Helpers"
+        xmlns:vm="clr-namespace:ReportBuilder.ViewModels"
+        xmlns:views="clr-namespace:ReportBuilder.Views"
+        Title="Report Studio" Height="900" Width="1560" MinWidth="1180" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="CanResize"
+        Style="{StaticResource ShellWindow}"
+        FontFamily="{StaticResource FontMain}" FontSize="14"
+        Foreground="{StaticResource BrushTextPrimary}"
+        TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True">
+
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="88" ResizeBorderThickness="24" GlassFrameThickness="0"
+                            CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ═════════ Sidebar ═════════ -->
+        <Border CornerRadius="28,0,0,28" Background="{StaticResource BrushSidebar}" ClipToBounds="True">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Width" Value="248"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsSidebarExpanded}" Value="True">
+                            <DataTrigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Width" To="248" Duration="0:0:0.3" EasingFunction="{StaticResource EaseInOut}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.EnterActions>
+                            <DataTrigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="Width" To="96" Duration="0:0:0.3" EasingFunction="{StaticResource EaseInOut}"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </DataTrigger.ExitActions>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid Margin="16,0,16,20">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="88"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Brand -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,8,0,0">
+                    <Border Width="48" Height="48" CornerRadius="16" Background="{StaticResource BrushAccentGradient}"
+                            Effect="{StaticResource EffectGlow}">
+                        <TextBlock Style="{StaticResource Glyph}" Text="&#xE9D9;" FontSize="22"
+                                   Foreground="{StaticResource BrushBg0}" HorizontalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Report Studio" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Text="Premium Edition" Style="{StaticResource TextInfo}"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Navigation -->
+                <StackPanel Grid.Row="1" Margin="0,16,0,0">
+                    <Button Style="{StaticResource NavButton}" Tag="&#xE80F;" Content="Dashboard"
+                            Command="{Binding NavigateCommand}" CommandParameter="Dashboard"
+                            helpers:Ui.IsActive="{Binding ActiveKey, Converter={StaticResource EqualsConv}, ConverterParameter=Dashboard}"/>
+                    <Button Style="{StaticResource NavButton}" Tag="&#xE7C3;" Content="Report Builder"
+                            Command="{Binding NavigateCommand}" CommandParameter="Builder"
+                            helpers:Ui.IsActive="{Binding ActiveKey, Converter={StaticResource EqualsConv}, ConverterParameter=Builder}"/>
+                </StackPanel>
+
+                <Button Grid.Row="2" Style="{StaticResource NavButton}" Tag="&#xE700;" Content="Einklappen"
+                        Command="{Binding ToggleSidebarCommand}" Margin="0"/>
+            </Grid>
+        </Border>
+
+        <!-- ═════════ Hauptbereich ═════════ -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="88"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Header / Titelleiste -->
+            <Grid Margin="40,8,24,0">
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PageTitle}" FontSize="28" FontWeight="SemiBold"/>
+                    <TextBlock Text="{Binding PageSubtitle}" Style="{StaticResource TextInfo}" Margin="0,2,0,0"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,12,0,0"
+                            shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource WindowButton}" Tag="&#xE921;" Command="{Binding MinimizeCommand}"/>
+                    <Button Command="{Binding ToggleMaximizeCommand}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource WindowButton}">
+                                <Setter Property="Tag" Value="&#xE922;"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding WindowState, RelativeSource={RelativeSource AncestorType=Window}}" Value="Maximized">
+                                        <Setter Property="Tag" Value="&#xE923;"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Style="{StaticResource WindowCloseButton}" Tag="&#xE8BB;" Command="{Binding CloseWindowCommand}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- Seiteninhalt -->
+            <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" IsTabStop="False">
+                <ContentControl.Resources>
+                    <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+                        <views:DashboardView/>
+                    </DataTemplate>
+                    <DataTemplate DataType="{x:Type vm:ReportBuilderViewModel}">
+                        <views:ReportBuilderView/>
+                    </DataTemplate>
+                </ContentControl.Resources>
+            </ContentControl>
+        </Grid>
+    </Grid>
+</Window>

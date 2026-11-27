@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:conv="clr-namespace:ReportBuilder.Converters">
+    <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    <conv:InverseBoolToVisibilityConverter x:Key="InvBoolToVis"/>
+    <conv:InverseBoolConverter x:Key="InvBool"/>
+    <conv:EqualsConverter x:Key="EqualsConv"/>
+    <conv:PercentToDashConverter x:Key="PercentToDash"/>
+    <conv:BlockWidthConverter x:Key="BlockWidth"/>
+</ResourceDictionary>
